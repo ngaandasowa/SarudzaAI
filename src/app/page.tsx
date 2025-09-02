@@ -1,5 +1,5 @@
-import DecisionDiceApp from "@/components/decision-dice-app";
+import SarudzaApp from "@/components/sarudza-app";
 
 export default function Home() {
-  return <DecisionDiceApp />;
+  return <SarudzaApp />;
 }

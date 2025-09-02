@@ -37,7 +37,7 @@ const INITIAL_LISTS: DecisionList[] = [
   },
 ];
 
-export default function DecisionDiceApp() {
+export default function SarudzaApp() {
   const [isMounted, setIsMounted] = React.useState(false);
   const [lists, setLists] = React.useState<DecisionList[]>([]);
   const [selectedListId, setSelectedListId] = React.useState<string | null>(null);
@@ -45,8 +45,8 @@ export default function DecisionDiceApp() {
 
   React.useEffect(() => {
     setIsMounted(true);
-    const storedLists = localStorage.getItem("decision-dice-lists");
-    const storedSelectedId = localStorage.getItem("decision-dice-selected-id");
+    const storedLists = localStorage.getItem("sarudza-lists");
+    const storedSelectedId = localStorage.getItem("sarudza-selected-id");
     if (storedLists) {
       setLists(JSON.parse(storedLists));
       if (storedSelectedId) {
@@ -63,9 +63,9 @@ export default function DecisionDiceApp() {
 
   React.useEffect(() => {
     if (isMounted) {
-      localStorage.setItem("decision-dice-lists", JSON.stringify(lists));
+      localStorage.setItem("sarudza-lists", JSON.stringify(lists));
       if(selectedListId) {
-        localStorage.setItem("decision-dice-selected-id", JSON.stringify(selectedListId));
+        localStorage.setItem("sarudza-selected-id", JSON.stringify(selectedListId));
       }
     }
   }, [lists, selectedListId, isMounted]);
