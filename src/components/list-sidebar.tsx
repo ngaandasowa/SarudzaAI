@@ -19,13 +19,24 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { List, Plus, Trash2, Library } from "lucide-react";
+import { List, Plus, Trash2, Library, Code, X } from "lucide-react";
 import { type DecisionList } from "@/lib/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
 
 
 interface ListSidebarProps {
@@ -105,6 +116,52 @@ export default function ListSidebar({
             <Library className="mr-2" />
             Add a premade list
         </Button>
+        <Drawer>
+            <DrawerTrigger asChild>
+                <Button variant="ghost">
+                    <Code className="mr-2" />
+                    Developer Info
+                </Button>
+            </DrawerTrigger>
+            <DrawerContent>
+                <div className="mx-auto w-full max-w-sm">
+                    <DrawerHeader>
+                        <DrawerTitle>Developer Info</DrawerTitle>
+                        <DrawerDescription>Contact & Support Information</DrawerDescription>
+                    </DrawerHeader>
+                    <div className="p-4 pb-0">
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="font-semibold">Developer</h3>
+                                <p className="text-muted-foreground">Ngaavongwe Ndasowampange</p>
+                            </div>
+                            <div>
+                                <h3 className="font-semibold">Support</h3>
+                                <p className="text-muted-foreground">For those who would like to support the developer.</p>
+                            </div>
+                            <div>
+                                <h3 className="font-semibold">Suggestions</h3>
+                                <Link href="https://wa.me/0783827570" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                                    Send suggestions via WhatsApp
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                    <DrawerFooter>
+                        <DrawerClose asChild>
+                            <Button variant="outline">Close</Button>
+                        </DrawerClose>
+                    </DrawerFooter>
+                </div>
+                 <DrawerClose asChild>
+                    <Button variant="ghost" size="icon" className="absolute top-3 right-3">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Close</span>
+                    </Button>
+                </DrawerClose>
+            </DrawerContent>
+        </Drawer>
+
       </SidebarFooter>
 
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
