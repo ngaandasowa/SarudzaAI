@@ -141,7 +141,7 @@ export default function ListSidebar({
                             </div>
                             <div>
                                 <h3 className="font-semibold">Suggestions</h3>
-                                <Link href="https://wa.me/0783827570" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                                <Link href="https://wa.me/+263783827570" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                                     Send suggestions via WhatsApp
                                 </Link>
                             </div>
