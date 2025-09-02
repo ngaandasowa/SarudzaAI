@@ -8,6 +8,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarMenuAction,
+  SidebarFooter,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import {
   Dialog,
@@ -15,12 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { List, Plus, Trash2 } from "lucide-react";
+import { List, Plus, Trash2, Library } from "lucide-react";
 import { type DecisionList } from "@/lib/types";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 
 interface ListSidebarProps {
   lists: DecisionList[];
@@ -28,6 +34,8 @@ interface ListSidebarProps {
   onSelectList: (id: string) => void;
   onAddList: (name: string) => void;
   onDeleteList: (id: string) => void;
+  premadeLists: DecisionList[];
+  onAddPremadeList: (list: DecisionList) => void;
 }
 
 export default function ListSidebar({
@@ -36,8 +44,11 @@ export default function ListSidebar({
   onSelectList,
   onAddList,
   onDeleteList,
+  premadeLists,
+  onAddPremadeList,
 }: ListSidebarProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+  const [isPremadeDialogOpen, setIsPremadeDialogOpen] = React.useState(false);
   const [newListName, setNewListName] = React.useState("");
 
   const handleAddList = (e: React.FormEvent) => {
@@ -61,31 +72,40 @@ export default function ListSidebar({
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarMenu>
-          {lists.map((list) => (
-            <SidebarMenuItem key={list.id}>
-              <SidebarMenuButton
-                onClick={() => onSelectList(list.id)}
-                isActive={selectedListId === list.id}
-                tooltip={{ children: list.name, className: "bg-primary text-primary-foreground" }}
-              >
-                <List />
-                <span>{list.name}</span>
-              </SidebarMenuButton>
-              <SidebarMenuAction
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDeleteList(list.id);
-                }}
-                showOnHover
-                aria-label="Delete list"
-              >
-                <Trash2 />
-              </SidebarMenuAction>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+        <ScrollArea className="h-full">
+            <SidebarMenu>
+            {lists.map((list) => (
+                <SidebarMenuItem key={list.id}>
+                <SidebarMenuButton
+                    onClick={() => onSelectList(list.id)}
+                    isActive={selectedListId === list.id}
+                    tooltip={{ children: list.name, className: "bg-primary text-primary-foreground" }}
+                >
+                    <List />
+                    <span>{list.name}</span>
+                </SidebarMenuButton>
+                <SidebarMenuAction
+                    onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteList(list.id);
+                    }}
+                    showOnHover
+                    aria-label="Delete list"
+                >
+                    <Trash2 />
+                </SidebarMenuAction>
+                </SidebarMenuItem>
+            ))}
+            </SidebarMenu>
+        </ScrollArea>
       </SidebarContent>
+      <SidebarSeparator />
+      <SidebarFooter>
+        <Button variant="outline" onClick={() => setIsPremadeDialogOpen(true)} disabled={premadeLists.length === 0}>
+            <Library className="mr-2" />
+            Add a premade list
+        </Button>
+      </SidebarFooter>
 
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogContent>
@@ -111,6 +131,36 @@ export default function ListSidebar({
               <Button type="submit">Create List</Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={isPremadeDialogOpen} onOpenChange={setIsPremadeDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Choose a Premade List</DialogTitle>
+            <DialogDescription>
+              Get started quickly with one of our premade dice packs.
+            </DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="max-h-[60vh] -mx-6 px-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+              {premadeLists.map(list => (
+                <Card 
+                  key={list.id} 
+                  className="cursor-pointer hover:border-primary transition-colors"
+                  onClick={() => {
+                    onAddPremadeList(list);
+                    setIsPremadeDialogOpen(false);
+                  }}
+                >
+                  <CardHeader>
+                    <CardTitle className="text-lg">{list.name}</CardTitle>
+                    <CardDescription>{list.items.length} items</CardDescription>
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </>

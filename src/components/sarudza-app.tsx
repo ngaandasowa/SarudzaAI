@@ -12,10 +12,12 @@ import { useToast } from "@/hooks/use-toast";
 import ListSidebar from "./list-sidebar";
 import MainContent from "./main-content";
 import AppHeader from "./app-header";
+import { v4 as uuidv4 } from 'uuid';
 
-const INITIAL_LISTS: DecisionList[] = [
+
+const PREMADE_LISTS: DecisionList[] = [
   {
-    id: "1",
+    id: "premade-1",
     name: "Dinner Ideas",
     items: [
       { id: "1-1", name: "Pizza" },
@@ -26,13 +28,35 @@ const INITIAL_LISTS: DecisionList[] = [
     ],
   },
   {
-    id: "2",
+    id: "premade-2",
     name: "Weekend Activities",
     items: [
       { id: "2-1", name: "Go for a hike" },
       { id: "2-2", name: "Watch a movie" },
       { id: "2-3", name: "Visit a museum" },
       { id: "2-4", name: "Read a book" },
+    ],
+  },
+  {
+    id: "premade-3",
+    name: "Movie Night Genres",
+    items: [
+      { id: "3-1", name: "Comedy" },
+      { id: "3-2", name: "Horror" },
+      { id: "3-3", name: "Action" },
+      { id: "3-4", name: "Sci-Fi" },
+      { id: "3-5", name: "Documentary" },
+    ],
+  },
+  {
+    id: "premade-4",
+    name: "Study or Chill?",
+    items: [
+        { id: "4-1", name: "Study for 1 hour" },
+        { id: "4-2", name: "Take a 30-min break" },
+        { id: "4-3", name: "Review notes" },
+        { id: "4-4", name: "Watch a lecture video" },
+        { id: "4-5", name: "Listen to a podcast" },
     ],
   },
 ];
@@ -56,8 +80,14 @@ export default function SarudzaApp() {
         setSelectedListId(firstListId);
       }
     } else {
-      setLists(INITIAL_LISTS);
-      setSelectedListId(INITIAL_LISTS[0]?.id || null);
+      // Add first premade list by default
+      const defaultList = {
+        ...PREMADE_LISTS[0],
+        id: uuidv4(),
+        items: PREMADE_LISTS[0].items.map(item => ({...item, id: uuidv4()})),
+      };
+      setLists([defaultList]);
+      setSelectedListId(defaultList.id);
     }
   }, []);
 
@@ -76,13 +106,35 @@ export default function SarudzaApp() {
 
   const handleAddList = (name: string) => {
     const newList: DecisionList = {
-      id: crypto.randomUUID(),
+      id: uuidv4(),
       name,
       items: [],
     };
     setLists((prev) => [...prev, newList]);
     setSelectedListId(newList.id);
     toast({ title: "List created", description: `"${name}" has been added.` });
+  };
+  
+  const handleAddPremadeList = (premadeList: DecisionList) => {
+    if (lists.find(l => l.name === premadeList.name)) {
+      toast({
+        variant: 'destructive',
+        title: 'List already exists',
+        description: `You already have a list named "${premadeList.name}".`,
+      });
+      return;
+    }
+    const newList: DecisionList = {
+      ...premadeList,
+      id: uuidv4(),
+      items: premadeList.items.map(item => ({ ...item, id: uuidv4() })),
+    };
+    setLists(prev => [...prev, newList]);
+    setSelectedListId(newList.id);
+    toast({
+      title: 'List Added!',
+      description: `"${newList.name}" has been added to your lists.`,
+    });
   };
 
   const handleDeleteList = (id: string) => {
@@ -97,7 +149,7 @@ export default function SarudzaApp() {
   };
 
   const handleAddItem = (listId: string, itemName: string) => {
-    const newItem: Item = { id: crypto.randomUUID(), name: itemName };
+    const newItem: Item = { id: uuidv4(), name: itemName };
     setLists((prev) =>
       prev.map((list) =>
         list.id === listId
@@ -165,6 +217,10 @@ export default function SarudzaApp() {
           onSelectList={handleSelectList}
           onAddList={handleAddList}
           onDeleteList={handleDeleteList}
+          premadeLists={PREMADE_LISTS.filter(
+            p => !lists.some(l => l.name === p.name)
+          )}
+          onAddPremadeList={handleAddPremadeList}
         />
       </Sidebar>
       <SidebarInset>
