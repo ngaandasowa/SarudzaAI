@@ -14,6 +14,7 @@ import ListSidebar from "./list-sidebar";
 import MainContent from "./main-content";
 import AppHeader from "./app-header";
 import { v4 as uuidv4 } from 'uuid';
+import { suggestFromContext } from "@/ai/flows/suggest-from-context";
 
 
 const PREMADE_LISTS: DecisionList[] = [
@@ -58,6 +59,61 @@ const PREMADE_LISTS: DecisionList[] = [
         { id: "4-3", name: "Review notes" },
         { id: "4-4", name: "Watch a lecture video" },
         { id: "4-5", name: "Listen to a podcast" },
+    ],
+  },
+  {
+    id: 'premade-5',
+    name: 'Self-Care & Wellness 🌿',
+    items: [
+      {id: '5-1', name: 'Meditate for 10 minutes'},
+      {id: '5-2', name: 'Go for a walk'},
+      {id: '5-3', name: 'Journal your thoughts'},
+      {id: '5-4', name: 'Take a long bath'},
+      {id: '5-5', name: 'Digital detox for an hour'},
+    ],
+  },
+  {
+    id: 'premade-6',
+    name: 'Quick Workouts 🏋️‍♂️',
+    items: [
+      {id: '6-1', name: '15-min HIIT'},
+      {id: '6-2', name: '30-min jog'},
+      {id: '6-3', name: '20-min yoga session'},
+      {id: '6-4', name: 'Bodyweight circuit'},
+      {id: '6-5', name: 'Jump rope for 10 mins'},
+    ],
+  },
+  {
+    id: 'premade-7',
+    name: 'Food & Snacks 🍕',
+    items: [
+      {id: '7-1', name: 'Apple with peanut butter'},
+      {id: '7-2', name: 'Handful of almonds'},
+      {id: '7-3', name: 'Greek yogurt'},
+      {id: '7-4', name: 'Popcorn'},
+      {id: '7-5', name: 'Order a pizza'},
+    ],
+  },
+  {
+    id: 'premade-8',
+    name: 'Study & Productivity 📚',
+    items: [
+      {id: '8-1', name: 'Pomodoro session (25 mins)'},
+      {id: '8-2', name: 'Organize your desk'},
+      {id: "8-3", name: "Plan tomorrow's tasks"},
+      {id: '8-4', name: 'Review flashcards'},
+      {id: '8-5', name: 'Tackle one small task'},
+    ],
+  },
+  {
+    id: 'premade-9',
+    name: 'Random Fun Challenges 🎉',
+    items: [
+      {id: '9-1', name: 'Try a new recipe'},
+      {id: '9-2', name: 'Learn a magic trick'},
+      {id: '9-3', name: 'Write a short story'},
+      {id: '9-4', name: 'Start a doodling session'},
+      {id: '9-5', name: 'Build a pillow fort'},
     ],
   },
 ];
@@ -232,6 +288,34 @@ export default function SarudzaApp() {
     }
   };
 
+  const handleSuggestFromContext = async (listId: string, context: string): Promise<string | undefined> => {
+    const list = lists.find((l) => l.id === listId);
+    if (!list) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not find the list.",
+      });
+      return;
+    }
+
+    try {
+      const result = await suggestFromContext({
+        options: list.items.map((i) => i.name),
+        context,
+      });
+      return result.suggestion;
+    } catch (error) {
+      console.error("AI suggestion from context failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Suggestion Failed",
+        description: "Could not generate a suggestion from your context. Please try again.",
+      });
+    }
+  };
+
+
   const selectedList = lists.find((list) => list.id === selectedListId);
 
   if (!isMounted) {
@@ -262,6 +346,7 @@ export default function SarudzaApp() {
           onDeleteItem={(itemId) => selectedListId && handleDeleteItem(selectedListId, itemId)}
           onSuggestItem={() => selectedListId ? handleSuggestItem(selectedListId) : Promise.resolve(undefined)}
           onExplainChoice={(choice) => selectedListId ? handleExplainChoice(selectedListId, choice) : Promise.resolve(undefined)}
+          onSuggestFromContext={(context) => selectedListId ? handleSuggestFromContext(selectedListId, context) : Promise.resolve(undefined)}
         />
       </SidebarInset>
     </SidebarProvider>

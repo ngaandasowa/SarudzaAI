@@ -12,6 +12,7 @@ interface MainContentProps {
   onDeleteItem: (itemId: string) => void;
   onSuggestItem: () => Promise<string | undefined>;
   onExplainChoice: (choice: string) => Promise<string | undefined>;
+  onSuggestFromContext: (context: string) => Promise<string | undefined>;
 }
 
 export default function MainContent({
@@ -20,6 +21,7 @@ export default function MainContent({
   onDeleteItem,
   onSuggestItem,
   onExplainChoice,
+  onSuggestFromContext,
 }: MainContentProps) {
 
   if (!selectedList) {
@@ -49,6 +51,7 @@ export default function MainContent({
             onAddItem={onAddItem}
             onSuggestItem={onSuggestItem}
             onExplainChoice={onExplainChoice}
+            onSuggestFromContext={onSuggestFromContext}
           />
         </TabsContent>
         <TabsContent value="manage">
