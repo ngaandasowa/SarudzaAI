@@ -10,7 +10,7 @@ export default function AppHeader() {
       <SidebarTrigger className="md:hidden" />
       <div className="flex items-center gap-2 flex-1">
         <Dices className="h-6 w-6 text-primary" />
-        <h1 className="text-xl font-bold tracking-tight text-foreground">Sarudza</h1>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">SarudzaAI</h1>
       </div>
       <ThemeToggle />
     </header>

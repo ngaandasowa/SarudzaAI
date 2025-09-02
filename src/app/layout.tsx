@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
-  title: 'Sarudza',
-  description: 'Let the dice decide your next move!',
+  title: 'SarudzaAI',
+  description: 'Let AI help you decide your next move!',
 };
 
 export default function RootLayout({

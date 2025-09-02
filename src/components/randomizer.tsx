@@ -3,23 +3,27 @@
 import * as React from "react";
 import { type DecisionList } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Dice5, Sparkles, Plus } from "lucide-react";
+import { Dice5, Sparkles, Plus, BrainCircuit, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface RandomizerProps {
   list: DecisionList;
   onAddItem: (itemName: string) => void;
   onSuggestItem: () => Promise<string | undefined>;
+  onExplainChoice: (choice: string) => Promise<string | undefined>;
 }
 
-export default function Randomizer({ list, onAddItem, onSuggestItem }: RandomizerProps) {
+export default function Randomizer({ list, onAddItem, onSuggestItem, onExplainChoice }: RandomizerProps) {
   const [randomizedItem, setRandomizedItem] = React.useState<string | null>(null);
   const [isRolling, setIsRolling] = React.useState(false);
   const [quickAddItem, setQuickAddItem] = React.useState("");
   const [isSuggesting, setIsSuggesting] = React.useState(false);
   const [newItemFromSuggestion, setNewItemFromSuggestion] = React.useState<string | null>(null);
+  const [isExplaining, setIsExplaining] = React.useState(false);
+  const [explanation, setExplanation] = React.useState<string | null>(null);
 
   const handleRandomize = () => {
     if (list.items.length === 0) {
@@ -29,6 +33,8 @@ export default function Randomizer({ list, onAddItem, onSuggestItem }: Randomize
     setIsRolling(true);
     setRandomizedItem(null);
     setNewItemFromSuggestion(null);
+    setExplanation(null);
+    setIsExplaining(false);
 
     setTimeout(() => {
       const randomIndex = Math.floor(Math.random() * list.items.length);
@@ -48,6 +54,7 @@ export default function Randomizer({ list, onAddItem, onSuggestItem }: Randomize
   const handleSuggestion = async () => {
     setIsSuggesting(true);
     setRandomizedItem(null);
+    setExplanation(null);
     const newIdea = await onSuggestItem();
     if (newIdea) {
       setNewItemFromSuggestion(newIdea);
@@ -56,6 +63,17 @@ export default function Randomizer({ list, onAddItem, onSuggestItem }: Randomize
     setIsSuggesting(false);
   };
   
+  const handleExplain = async () => {
+    if (!randomizedItem) return;
+    setIsExplaining(true);
+    setExplanation(null);
+    const result = await onExplainChoice(randomizedItem);
+    if (result) {
+      setExplanation(result);
+    }
+    setIsExplaining(false);
+  };
+
   return (
     <div className="flex flex-col items-center gap-8 py-8">
       <Card className="w-full max-w-md text-center shadow-lg">
@@ -90,13 +108,44 @@ export default function Randomizer({ list, onAddItem, onSuggestItem }: Randomize
               </motion.div>
             </AnimatePresence>
         </CardContent>
+        {randomizedItem && !isRolling && !isSuggesting && (
+          <CardFooter className="flex-col gap-4">
+            <Button
+              variant="outline"
+              className="w-full border-purple-500 text-purple-500 hover:bg-purple-500/10 hover:text-purple-600"
+              onClick={handleExplain}
+              disabled={isExplaining}
+            >
+              {isExplaining ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <BrainCircuit className="mr-2 h-4 w-4" />
+              )}
+              Why this choice?
+            </Button>
+            {explanation && (
+              <Alert>
+                <AlertTitle className="flex items-center gap-2">
+                  <BrainCircuit className="h-4 w-4" />
+                  AI Explanation
+                </AlertTitle>
+                <AlertDescription>
+                  {explanation}
+                </AlertDescription>
+                 <p className="text-xs text-muted-foreground mt-4">
+                    SarudzaAI provides suggestions for fun and guidance. It may not always be accurate. Please use your own judgment.
+                  </p>
+              </Alert>
+            )}
+          </CardFooter>
+        )}
       </Card>
       
       <Button 
         size="lg" 
         className="w-full max-w-md h-16 text-2xl font-bold shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground"
         onClick={handleRandomize}
-        disabled={isRolling || isSuggesting || list.items.length === 0}
+        disabled={isRolling || isSuggesting || list.items.length === 0 || isExplaining}
       >
         <Dice5 className="mr-4 h-8 w-8" /> Roll the Dice
       </Button>
@@ -111,9 +160,9 @@ export default function Randomizer({ list, onAddItem, onSuggestItem }: Randomize
               placeholder="Add a new idea..."
               value={quickAddItem}
               onChange={(e) => setQuickAddItem(e.target.value)}
-              disabled={isSuggesting}
+              disabled={isSuggesting || isExplaining}
             />
-            <Button type="submit" disabled={!quickAddItem.trim() || isSuggesting}>
+            <Button type="submit" disabled={!quickAddItem.trim() || isSuggesting || isExplaining}>
               <Plus className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only sm:ml-2">Add</span>
             </Button>
@@ -122,7 +171,7 @@ export default function Randomizer({ list, onAddItem, onSuggestItem }: Randomize
             variant="outline" 
             className="w-full border-accent text-accent hover:bg-accent/10 hover:text-accent"
             onClick={handleSuggestion}
-            disabled={isSuggesting || isRolling}
+            disabled={isSuggesting || isRolling || isExplaining}
           >
             <Sparkles className="mr-2 h-4 w-4" /> 
             {isSuggesting ? 'Thinking...' : 'Suggest an Idea with AI'}

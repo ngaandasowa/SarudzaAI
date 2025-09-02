@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/sidebar";
 import { type DecisionList, type Item } from "@/lib/types";
 import { suggestNewIdea } from "@/ai/flows/suggest-new-idea-from-description";
+import { explainChoice } from "@/ai/flows/explain-choice";
 import { useToast } from "@/hooks/use-toast";
 import ListSidebar from "./list-sidebar";
 import MainContent from "./main-content";
@@ -69,8 +70,8 @@ export default function SarudzaApp() {
 
   React.useEffect(() => {
     setIsMounted(true);
-    const storedLists = localStorage.getItem("sarudza-lists");
-    const storedSelectedId = localStorage.getItem("sarudza-selected-id");
+    const storedLists = localStorage.getItem("sarudzaAI-lists");
+    const storedSelectedId = localStorage.getItem("sarudzaAI-selected-id");
     if (storedLists) {
       setLists(JSON.parse(storedLists));
       if (storedSelectedId) {
@@ -93,9 +94,9 @@ export default function SarudzaApp() {
 
   React.useEffect(() => {
     if (isMounted) {
-      localStorage.setItem("sarudza-lists", JSON.stringify(lists));
+      localStorage.setItem("sarudzaAI-lists", JSON.stringify(lists));
       if(selectedListId) {
-        localStorage.setItem("sarudza-selected-id", JSON.stringify(selectedListId));
+        localStorage.setItem("sarudzaAI-selected-id", JSON.stringify(selectedListId));
       }
     }
   }, [lists, selectedListId, isMounted]);
@@ -202,6 +203,35 @@ export default function SarudzaApp() {
     }
   };
 
+  const handleExplainChoice = async (listId: string, choice: string): Promise<string | undefined> => {
+    const list = lists.find((l) => l.id === listId);
+    if (!list) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not find the list to explain the choice for.",
+      });
+      return;
+    }
+
+    try {
+      const result = await explainChoice({
+        listName: list.name,
+        options: list.items.map((i) => i.name),
+        choice: choice,
+      });
+
+      return result.explanation;
+    } catch (error) {
+      console.error("AI explanation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Explanation Failed",
+        description: "Could not generate an explanation. Please try again.",
+      });
+    }
+  };
+
   const selectedList = lists.find((list) => list.id === selectedListId);
 
   if (!isMounted) {
@@ -230,7 +260,8 @@ export default function SarudzaApp() {
           selectedList={selectedList}
           onAddItem={(itemName) => selectedListId && handleAddItem(selectedListId, itemName)}
           onDeleteItem={(itemId) => selectedListId && handleDeleteItem(selectedListId, itemId)}
-          onSuggestItem={() => selectedListId && handleSuggestItem(selectedListId)}
+          onSuggestItem={() => selectedListId ? handleSuggestItem(selectedListId) : Promise.resolve(undefined)}
+          onExplainChoice={(choice) => selectedListId ? handleExplainChoice(selectedListId, choice) : Promise.resolve(undefined)}
         />
       </SidebarInset>
     </SidebarProvider>
